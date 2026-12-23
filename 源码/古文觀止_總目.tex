@@ -1,0 +1,118 @@
+\documentclass{zhvt-classic}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\definecolor{gongqianghong}{HTML}{9A2E2E}
+\definecolor{jingbrown}{HTML}{86592D}
+\ExplSyntaxOn
+\color_set:nnn { gongqianghong } { HTML } { 9A2E2E }
+\color_set:nnn { jingbrown } { HTML } { 86592D }
+\ExplSyntaxOff
+\zhvtset{
+  grid color       = gongqianghong,
+  main font        = GenRyuMin2TW-SB,
+  main font path   = C:/Users/Administrator/texmf/fonts/opentype/public/GenRyuMin2TW/,
+  jiazhu font      = GenRyuMin2TW-M,
+  jiazhu font path = C:/Users/Administrator/texmf/fonts/opentype/public/GenRyuMin2TW/,
+  % 页码框 5 字（每册约 170 页，「一百七十五」5 字）
+  shukou page number chars = 5,
+  % 书名框 4 字（「古文觀止」），chapter 框容纳 18pt 书名 + 卷名
+  shukou title chars = 4,
+}
+
+\newCJKfontfamily{\qijifont}[Path=C:/Users/Administrator/Desktop/LaTex/fonts/, Extension=.ttf, RawFeature={vertical:+vert:+vhal}]{qiji-combo}
+% 出处小字副题字体：棕色仿宋（只写 +vert，加 +vhal 会静默回退）
+\newCJKfontfamily{\fuzhu}[Path=C:/Windows/Fonts/, Extension=.ttf,
+  RawFeature={vertical:+vert}, Color=86592D]{simfang}
+
+\title{古文觀止}[古文觀止　總目][2.2]
+\author{清·吳楚材　吳調侯　編}
+\maker{闲叟漫记·重製}
+
+\ExplSyntaxOn
+\AtBeginDocument{
+  \dim_set:Nn \l__zhvt_shukou_chapter_title_start_dim
+    { \l__zhvt_shukou_title_height_dim + \l__zhvt_font_size_dim * 2 }
+  \dim_set:Nn \l__zhvt_shukou_page_number_start_dim
+    { \l__zhvt_shukou_chapter_title_start_dim + \l__zhvt_shukou_chapter_title_height_dim }
+}
+% flowfram 双半叶：thisframe=2(back)末尾用 \clearpage 会空跳整叶，改 \newpage\newpage
+\NewDocumentCommand { \smartclear } { } {
+  \int_compare:nNnTF { \value{thisframe} } = { 2 }
+    { \newpage\newpage }
+    { \clearpage }
+}
+% 卷题命令：#1=书口卷名 #2=卷端题；卷标目入目录（独立一列，不折行）
+\NewDocumentCommand { \juan } { mm } {
+  \smartclear
+  \tl_set:Nn \l__zhvt_chapter_title_tl { #1 }
+  \tl_set:Nn \l_tmpa_tl { #2 }
+  \addtocontents { toc } { \par \hspace { 2em } #1 }
+  \skip_horizontal:n { \l__zhvt_font_size_dim * 4 }
+  \l_tmpa_tl
+  \par
+  \thispagestyle { empty }
+}
+% 篇题命令：#1=篇名 #2=出处（小字副题）
+% 目录条目＝「篇名补至 12 字位 + 1em + 页码」，前导 0.5em；
+% 最长 0.5+12+1+5=18.5em < 21 字列容量，杜绝折列串位。
+\NewDocumentCommand { \pian } { mm } {
+  \par
+  \skip_horizontal:n { \l__zhvt_font_size_dim * 2 }
+  { \color{gongqianghong}\fontsize{21pt}{27.2pt}\selectfont #1 }
+  \par
+  \skip_horizontal:n { \l__zhvt_font_size_dim * 2 }
+  { \fuzhu\fontsize{18pt}{27.2pt}\selectfont #2 }
+  \par
+  \tl_set:Nn \l_tmpc_tl { #1 }
+  \int_step_inline:nn { 12 - \str_count:n { #1 } }
+    { \tl_put_right:Nn \l_tmpc_tl { 　 } }
+  \tl_set:Nx \l_tmpb_tl { \zhnum { page } }
+  \tl_put_left:Nn \l_tmpb_tl { \hspace { 1em } }
+  \tl_put_left:Nn \l_tmpb_tl { \l_tmpc_tl }
+  \tl_put_left:Nn \l_tmpb_tl { \par \hspace { 0.5em } }
+  \addtocontents { toc } { \l_tmpb_tl }
+}
+\ExplSyntaxOff
+
+\begin{document}
+\xeCJKDeclareCharClass{CJK}{"25A1}
+
+\ExplSyntaxOn
+\cs_set_protected:Npn \__zhvt_set_shukou_content: {
+  % ★ 钤印：class 原生 title 框（鱼尾上方），列女传定稿方案，坐标稳定
+  \setstaticcontents * { title } {
+    \vbox_to_ht:nn { \l__zhvt_baseline_skip_dim } {
+      \vskip 14.2pt
+      \hbox_to_wd:nn { \l__zhvt_shukou_title_height_dim } {
+        \hfil
+        \rotatebox [ origin = c ] { 90 } {
+          \includegraphics [ width = 7mm , height = 33.8mm ] { yshs.png }
+        }
+        \hfil
+      }
+    }
+  }
+  \setdynamiccontents * { chapter }
+  { \color{gongqianghong} \vbox { \vskip 8.2pt \hbox to \l__zhvt_shukou_chapter_title_height_dim
+      { \hfil \fontsize{18pt}{18pt}\selectfont \l__zhvt_title_str \quad \l__zhvt_chapter_title_tl \hfil } } }
+  \setdynamiccontents * { page~number }
+  { \color{gongqianghong} \vbox { \vskip 9.2pt \hbox to \l__zhvt_shukou_page_number_height_dim
+      { \hfil \fontsize{16pt}{16pt}\selectfont \zhnum { page } \hfil } } }
+}
+\__zhvt_set_shukou_content:
+\ExplSyntaxOff
+
+\maketitle
+
+% 总目：222 篇逐篇列目 + 册次。
+% 不用 \@starttoc（第二遍会截断同名 .toc），改预生成 mulu.toc 直接 \input。
+\RenewDocumentCommand \tableofcontents { } {
+  \clearpage
+  目錄
+  \input{mulu.toc}
+  \clearpage
+}
+
+\tableofcontents
+
+\end{document}
